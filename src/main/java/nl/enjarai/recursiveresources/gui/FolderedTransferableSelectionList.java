@@ -1,6 +1,7 @@
 package nl.enjarai.recursiveresources.gui;
 
 import com.google.common.collect.Lists;
+import net.minecraft.resources.Identifier;
 import nl.enjarai.recursiveresources.RecursiveResources;
 import nl.enjarai.recursiveresources.pack.FolderMeta;
 import nl.enjarai.recursiveresources.pack.FolderPack;
@@ -19,7 +20,6 @@ import net.minecraft.client.gui.screens.packs.TransferableSelectionList;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.CommonColors;
 
 public class FolderedTransferableSelectionList extends TransferableSelectionList {
@@ -96,7 +96,7 @@ public class FolderedTransferableSelectionList extends TransferableSelectionList
     }
     
     public class FolderedResourcePackEntry extends TransferableSelectionList.PackEntry {
-        public static final ResourceLocation WIDGETS_TEXTURE = RecursiveResources.id("textures/gui/widgets.png");
+        public static final Identifier WIDGETS_TEXTURE = RecursiveResources.id("textures/gui/widgets.png");
         public static final String UP_TEXT = "..";
         
         private static final Component BACK_DESCRIPTION = Component.translatable("recursiveresources.folder.back");

@@ -1,7 +1,6 @@
 package nl.enjarai.recursiveresources.util;
 
-import net.fabricmc.fabric.impl.resource.loader.ModNioResourcePack;
-import net.fabricmc.fabric.impl.resource.loader.PlaceholderResourcePack;
+import net.fabricmc.fabric.impl.resource.pack.ModNioPackResources;
 import net.minecraft.server.packs.CompositePackResources;
 import net.minecraft.server.packs.FilePackResources;
 import net.minecraft.server.packs.PackResources;
@@ -44,21 +43,18 @@ public class ResourcePackUtils {
         return Files.isDirectory(fileOrFolder) ? isFolderBasedPack(fileOrFolder) : fileOrFolder.toString().endsWith(".zip");
     }
 
-    @SuppressWarnings("UnstableApiUsage")
     public static Path determinePackFolder(PackResources pack) {
         try {
             return switch (pack) {
                 case PathPackResources pathPackResources -> pathPackResources.root;
                 case FilePackResources filePackResources ->
                     ((SharedZipFileAccessAccessor) ((FilePackResourcesAccessor) filePackResources).getZipFileAccess()).getFile().toPath();
-                case ModNioResourcePack modResourcePack ->
+                case ModNioPackResources modResourcePack ->
                     Path.of(modResourcePack.packId().replaceAll(UNSAFE_PATH_REGEX, "_"));
                 case CompositePackResources compositePackResources ->
                     determinePackFolder(((CompositePackResourcesAccessor) compositePackResources).getPackResourcesStack().getFirst());
                 default -> {
-                    if (!(pack instanceof PlaceholderResourcePack)) {
-                        RecursiveResources.LOGGER.warn("Failed to determine source folder for pack: {}, unknown pack type: {}", pack.packId(), pack.getClass().getName());
-                    }
+                    RecursiveResources.LOGGER.warn("Failed to determine source folder for pack: {}, unknown pack type: {}", pack.packId(), pack.getClass().getName());
                     yield null;
                 }
             };

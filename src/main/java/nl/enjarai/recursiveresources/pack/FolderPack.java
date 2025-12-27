@@ -1,25 +1,26 @@
 package nl.enjarai.recursiveresources.pack;
 
-import nl.enjarai.recursiveresources.RecursiveResources;
-import org.jetbrains.annotations.Nullable;
 import com.mojang.blaze3d.platform.NativeImage;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.packs.PackSelectionModel;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.repository.PackCompatibility;
 import net.minecraft.server.packs.repository.PackSource;
+import nl.enjarai.recursiveresources.RecursiveResources;
+import org.jetbrains.annotations.Nullable;
+
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.function.Function;
 
 public class FolderPack implements PackSelectionModel.Entry {
-    private static final ResourceLocation FOLDER_TEXTURE = RecursiveResources.id("textures/gui/folder.png");
-    private static final ResourceLocation OPEN_FOLDER_TEXTURE = RecursiveResources.id("textures/gui/folder_open.png");
+    private static final Identifier FOLDER_TEXTURE = RecursiveResources.id("textures/gui/folder.png");
+    private static final Identifier OPEN_FOLDER_TEXTURE = RecursiveResources.id("textures/gui/folder_open.png");
 
-    private static ResourceLocation loadCustomIcon(Path icon, Path relativeFolder) {
+    private static Identifier loadCustomIcon(Path icon, Path relativeFolder) {
         if (icon != null && Files.exists(icon)) {
             try (InputStream stream = Files.newInputStream(icon)) {
                 // Get the path relative to the resourcepacks directory
@@ -27,8 +28,8 @@ public class FolderPack implements PackSelectionModel.Entry {
 
                 // Ensure the path only contains "a-z0-9_.-" characters
                 relativePath = relativePath.toLowerCase().replaceAll("[^a-zA-Z0-9_.-]", "_");
-
-                ResourceLocation id = RecursiveResources.id("textures/gui/custom_folders/" + relativePath + "/" + icon.getFileName());
+                
+                Identifier id = RecursiveResources.id("textures/gui/custom_folders/" + relativePath + "/" + icon.getFileName());
                 Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(icon.getFileName()::toString, NativeImage.read(stream)));
                 return id;
             } catch (Exception e) {
@@ -42,7 +43,7 @@ public class FolderPack implements PackSelectionModel.Entry {
     private final Component displayName;
     private final Component description;
     @Nullable
-    private final ResourceLocation icon;
+    private final Identifier icon;
     private final FolderMeta meta;
 
     private boolean hovered = false;
@@ -63,7 +64,7 @@ public class FolderPack implements PackSelectionModel.Entry {
     }
 
     @Override
-    public ResourceLocation getIconTexture() {
+    public Identifier getIconTexture() {
         return icon != null ? icon : (hovered ? OPEN_FOLDER_TEXTURE : FOLDER_TEXTURE);
     }
 
