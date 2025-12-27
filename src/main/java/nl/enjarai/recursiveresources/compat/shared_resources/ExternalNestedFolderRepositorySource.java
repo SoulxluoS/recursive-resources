@@ -1,27 +1,27 @@
 package nl.enjarai.recursiveresources.compat.shared_resources;
 
-import net.minecraft.resource.ResourcePackProfile;
-import nl.enjarai.recursiveresources.pack.NestedFolderPackProvider;
+import nl.enjarai.recursiveresources.pack.NestedFolderRepositorySource;
 
 import java.nio.file.Path;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import net.minecraft.server.packs.repository.Pack;
 
-public class ExternalNestedFolderPackProvider extends NestedFolderPackProvider {
+public class ExternalNestedFolderRepositorySource extends NestedFolderRepositorySource {
     protected final Supplier<Path> pathSupplier;
 
-    public ExternalNestedFolderPackProvider(Supplier<Path> pathSupplier) {
+    public ExternalNestedFolderRepositorySource(Supplier<Path> pathSupplier) {
         super(pathSupplier.get().toFile());
         this.pathSupplier = pathSupplier;
     }
 
     @Override
-    public void register(Consumer<ResourcePackProfile> profileAdder) {
+    public void loadPacks(Consumer<Pack> profileAdder) {
         Path path = pathSupplier.get();
         if (path == null) return;
         root = path.toFile();
         rootLength = root.getAbsolutePath().length();
 
-        super.register(profileAdder);
+        super.loadPacks(profileAdder);
     }
 }

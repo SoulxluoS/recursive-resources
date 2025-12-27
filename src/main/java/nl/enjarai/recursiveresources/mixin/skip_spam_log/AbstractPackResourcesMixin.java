@@ -1,17 +1,17 @@
 package nl.enjarai.recursiveresources.mixin.skip_spam_log;
 
 import com.mojang.serialization.DataResult;
-import net.minecraft.resource.AbstractFileResourcePack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 import java.util.function.Consumer;
+import net.minecraft.server.packs.AbstractPackResources;
 
-@Mixin(AbstractFileResourcePack.class)
-public abstract class AbstractFileResourcePackMixin {
+@Mixin(AbstractPackResources.class)
+public abstract class AbstractPackResourcesMixin {
     @Redirect(
-            method = "parseMetadata(Lnet/minecraft/resource/metadata/ResourceMetadataSerializer;Ljava/io/InputStream;Lnet/minecraft/resource/ResourcePackInfo;)Ljava/lang/Object;",
+            method = "getMetadataFromStream",
             at = @At(
                     value = "INVOKE",
                     target = "Lcom/mojang/serialization/DataResult;ifError(Ljava/util/function/Consumer;)Lcom/mojang/serialization/DataResult;"

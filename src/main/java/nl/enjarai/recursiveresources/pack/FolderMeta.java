@@ -6,11 +6,8 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.client.gui.screen.pack.PackListWidget;
-import net.minecraft.client.gui.screen.pack.ResourcePackOrganizer;
-import net.minecraft.resource.ResourcePackSource;
 import nl.enjarai.recursiveresources.RecursiveResources;
-import nl.enjarai.recursiveresources.gui.FolderedPackListWidget;
+import nl.enjarai.recursiveresources.gui.FolderedTransferableSelectionList;
 import nl.enjarai.recursiveresources.util.ResourcePackUtils;
 
 import java.nio.file.Files;
@@ -19,6 +16,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
+import net.minecraft.client.gui.screens.packs.PackSelectionModel;
+import net.minecraft.client.gui.screens.packs.TransferableSelectionList;
+import net.minecraft.server.packs.repository.PackSource;
 
 public record FolderMeta(Path icon, String description, List<Path> packs, boolean hidden, boolean errored) {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -61,7 +61,7 @@ public record FolderMeta(Path icon, String description, List<Path> packs, boolea
                         );
                         meta.save(metaFile);
                     } catch (Exception e) {
-                        RecursiveResources.LOGGER.error("Failed to process meta file for folder " + folder, e);
+                        RecursiveResources.LOGGER.error("Failed to process meta file for folder {}", folder, e);
                     }
                 }
 
@@ -83,7 +83,7 @@ public record FolderMeta(Path icon, String description, List<Path> packs, boolea
 
             return CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
         } catch (Exception e) {
-            RecursiveResources.LOGGER.error("Failed to load folder meta file: " + metaFile, e);
+            RecursiveResources.LOGGER.error("Failed to load folder meta file: {}", metaFile, e);
             return ERRORED;
         }
     }
@@ -95,10 +95,10 @@ public record FolderMeta(Path icon, String description, List<Path> packs, boolea
 
                 writer.write(GSON.toJson(json));
             } catch (Exception e) {
-                RecursiveResources.LOGGER.error("Failed to save folder meta file: " + metaFile, e);
+                RecursiveResources.LOGGER.error("Failed to save folder meta file: {}", metaFile, e);
             }
         } else {
-            RecursiveResources.LOGGER.warn("Skipped overwriting meta file due to previous error: " + metaFile);
+            RecursiveResources.LOGGER.warn("Skipped overwriting meta file due to previous error: {}", metaFile);
         }
     }
 
@@ -114,29 +114,29 @@ public record FolderMeta(Path icon, String description, List<Path> packs, boolea
         return new FolderMeta(icon, description, Collections.unmodifiableList(packs), hidden, errored);
     }
 
-    public int sortEntry(PackListWidget.ResourcePackEntry entry, Path folder) {
-        if (entry.pack.getSource() instanceof FolderedPackSource folderedPackSource) {
+    public int sortEntry(TransferableSelectionList.PackEntry entry, Path folder) {
+        if (entry.pack.getPackSource() instanceof FolderedPackSource folderedPackSource) {
             var packIndex = packs().indexOf(relativiseRelativePath(folder, folderedPackSource.file()));
             if (packIndex != -1) return packIndex;
         }
 
-        if (entry instanceof FolderedPackListWidget.FolderedResourcePackEntry) return Integer.MIN_VALUE;
+        if (entry instanceof FolderedTransferableSelectionList.FolderedResourcePackEntry) return Integer.MIN_VALUE;
 
         return Integer.MAX_VALUE;
     }
 
-    public boolean containsEntry(PackListWidget.ResourcePackEntry entry, Path folder) {
+    public boolean containsEntry(TransferableSelectionList.PackEntry entry, Path folder) {
         Path pack;
         Path packParent = EMPTY_PATH;
 
-        if (entry.pack.getSource() instanceof FolderedPackSource folderedPackSource) {
+        if (entry.pack.getPackSource() instanceof FolderedPackSource folderedPackSource) {
             pack = folderedPackSource.file();
-        } else if (entry.pack.getSource() == ResourcePackSource.BUILTIN) {
-            pack = EMPTY_PATH.resolve(entry.getName());
+        } else if (entry.pack.getPackSource() == PackSource.BUILT_IN) {
+            pack = EMPTY_PATH.resolve(entry.getPackId());
 
             if (folder.equals(EMPTY_PATH)) return true;
         } else {
-            Path fsPath = ResourcePackUtils.determinePackFolder(((ResourcePackOrganizer.AbstractPack) entry.pack).profile.createResourcePack());
+            Path fsPath = ResourcePackUtils.determinePackFolder(((PackSelectionModel.EntryBase) entry.pack).pack.open());
 
             if (fsPath == null) return false;
 

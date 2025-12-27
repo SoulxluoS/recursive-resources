@@ -1,12 +1,12 @@
 package nl.enjarai.recursiveresources.mixin;
 
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.resource.DefaultClientResourcePackProvider;
-import net.minecraft.resource.ResourcePackManager;
-import net.minecraft.resource.ResourcePackProvider;
-import nl.enjarai.recursiveresources.compat.shared_resources.ExternalNestedFolderPackProvider;
-import nl.enjarai.recursiveresources.pack.NestedFolderPackProvider;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.ClientPackSource;
+import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.server.packs.repository.RepositorySource;
+import nl.enjarai.recursiveresources.compat.shared_resources.ExternalNestedFolderRepositorySource;
+import nl.enjarai.recursiveresources.pack.NestedFolderRepositorySource;
 import nl.enjarai.shared_resources.api.DefaultGameResources;
 import nl.enjarai.shared_resources.api.GameResourceHelper;
 import org.spongepowered.asm.mixin.Final;
@@ -20,29 +20,30 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.HashSet;
 import java.util.Set;
 
-@Mixin(ResourcePackManager.class)
-public abstract class ResourcePackManagerMixin {
+@Mixin(PackRepository.class)
+public abstract class PackRepositoryMixin {
+
     @Shadow
     @Final
     @Mutable
-    private Set<ResourcePackProvider> providers;
+    private Set<RepositorySource> sources;
 
     @Inject(
-            method = "<init>([Lnet/minecraft/resource/ResourcePackProvider;)V",
+            method = "<init>([Lnet/minecraft/server/packs/repository/RepositorySource;)V",
             at = @At("RETURN")
     )
     private void recursiveresources$onInit(CallbackInfo ci) {
         // Only add our own provider if this is the manager of client
         // resource packs, we wouldn't want to mess with datapacks
-        if (providers.stream().anyMatch(DefaultClientResourcePackProvider.class::isInstance)) {
-            var client = MinecraftClient.getInstance();
+        if (sources.stream().anyMatch(ClientPackSource.class::isInstance)) {
+            var client = Minecraft.getInstance();
 
-            providers = new HashSet<>(providers);
-            providers.add(new NestedFolderPackProvider(client.getResourcePackDir().toFile()));
+            sources = new HashSet<>(sources);
+            sources.add(new NestedFolderRepositorySource(client.getResourcePackDirectory().toFile()));
 
             // Load shared resources compat if present
             if (FabricLoader.getInstance().isModLoaded("shared-resources")) {
-                providers.add(new ExternalNestedFolderPackProvider(() -> GameResourceHelper.getPathFor(DefaultGameResources.RESOURCEPACKS)));
+                sources.add(new ExternalNestedFolderRepositorySource(() -> GameResourceHelper.getPathFor(DefaultGameResources.RESOURCEPACKS)));
             }
         }
     }

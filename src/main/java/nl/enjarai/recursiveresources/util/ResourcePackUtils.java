@@ -2,14 +2,14 @@ package nl.enjarai.recursiveresources.util;
 
 import net.fabricmc.fabric.impl.resource.loader.ModNioResourcePack;
 import net.fabricmc.fabric.impl.resource.loader.PlaceholderResourcePack;
-import net.minecraft.resource.DirectoryResourcePack;
-import net.minecraft.resource.OverlayResourcePack;
-import net.minecraft.resource.ResourcePack;
-import net.minecraft.resource.ZipResourcePack;
+import net.minecraft.server.packs.CompositePackResources;
+import net.minecraft.server.packs.FilePackResources;
+import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.PathPackResources;
 import nl.enjarai.recursiveresources.RecursiveResources;
-import nl.enjarai.recursiveresources.mixin.OverlayResourcePackAccessor;
-import nl.enjarai.recursiveresources.mixin.ZipFileWrapperAccessor;
-import nl.enjarai.recursiveresources.mixin.ZipResourcePackAccessor;
+import nl.enjarai.recursiveresources.mixin.CompositePackResourcesAccessor;
+import nl.enjarai.recursiveresources.mixin.SharedZipFileAccessAccessor;
+import nl.enjarai.recursiveresources.mixin.FilePackResourcesAccessor;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -45,30 +45,30 @@ public class ResourcePackUtils {
     }
 
     @SuppressWarnings("UnstableApiUsage")
-    public static Path determinePackFolder(ResourcePack pack) {
+    public static Path determinePackFolder(PackResources pack) {
         try {
             return switch (pack) {
-                case DirectoryResourcePack directoryResourcePack -> directoryResourcePack.root;
-                case ZipResourcePack zipResourcePack ->
-                    ((ZipFileWrapperAccessor) ((ZipResourcePackAccessor) zipResourcePack).getZipFileWrapper()).getFile().toPath();
+                case PathPackResources pathPackResources -> pathPackResources.root;
+                case FilePackResources filePackResources ->
+                    ((SharedZipFileAccessAccessor) ((FilePackResourcesAccessor) filePackResources).getZipFileAccess()).getFile().toPath();
                 case ModNioResourcePack modResourcePack ->
-                    Path.of(modResourcePack.getId().replaceAll(UNSAFE_PATH_REGEX, "_"));
-                case OverlayResourcePack overlayResourcePack ->
-                    determinePackFolder(((OverlayResourcePackAccessor) overlayResourcePack).getOverlaysAndBase().getFirst());
+                    Path.of(modResourcePack.packId().replaceAll(UNSAFE_PATH_REGEX, "_"));
+                case CompositePackResources compositePackResources ->
+                    determinePackFolder(((CompositePackResourcesAccessor) compositePackResources).getPackResourcesStack().getFirst());
                 default -> {
                     if (!(pack instanceof PlaceholderResourcePack)) {
-                        RecursiveResources.LOGGER.warn("Failed to determine source folder for pack: " + pack.getId() + ", unknown pack type: " + pack.getClass().getName());
+                        RecursiveResources.LOGGER.warn("Failed to determine source folder for pack: {}, unknown pack type: {}", pack.packId(), pack.getClass().getName());
                     }
                     yield null;
                 }
             };
         } catch (Exception e) {
-            RecursiveResources.LOGGER.error("Error determining source folder for pack: " + pack.getId(), e);
+            RecursiveResources.LOGGER.error("Error determining source folder for pack: {}", pack.packId(), e);
             return null;
         }
     }
 
-    public static boolean isChildOfFolder(Path folder, ResourcePack pack) {
+    public static boolean isChildOfFolder(Path folder, PackResources pack) {
         var packFolder = determinePackFolder(pack);
         return packFolder != null && packFolder.toAbsolutePath().startsWith(folder.toAbsolutePath());
     }

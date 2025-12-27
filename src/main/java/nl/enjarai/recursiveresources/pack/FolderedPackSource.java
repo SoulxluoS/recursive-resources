@@ -1,18 +1,17 @@
 package nl.enjarai.recursiveresources.pack;
 
-import net.minecraft.resource.ResourcePackSource;
-import net.minecraft.text.Text;
-
 import java.nio.file.Path;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.packs.repository.PackSource;
 
-public record FolderedPackSource(Path root, Path file) implements ResourcePackSource {
+public record FolderedPackSource(Path root, Path file) implements PackSource {
     @Override
-    public Text decorate(Text packName) {
+    public Component decorate(Component packName) {
         return packName;
     }
 
     @Override
-    public boolean canBeEnabledLater() {
+    public boolean shouldAddAutomatically() {
         return true;
     }
 }

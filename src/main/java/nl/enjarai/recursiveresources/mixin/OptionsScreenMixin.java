@@ -1,12 +1,12 @@
 package nl.enjarai.recursiveresources.mixin;
 
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.option.OptionsScreen;
-import net.minecraft.resource.ResourcePackManager;
-import net.minecraft.text.Text;
-import nl.enjarai.recursiveresources.gui.FolderedPackScreen;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.packs.repository.PackRepository;
+import nl.enjarai.recursiveresources.gui.FolderedPackSelectionScreen;
 import nl.enjarai.shared_resources.api.DefaultGameResources;
 import nl.enjarai.shared_resources.api.GameResourceHelper;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,12 +18,12 @@ import java.util.ArrayList;
 
 @Mixin(OptionsScreen.class)
 public abstract class OptionsScreenMixin extends Screen {
-    protected OptionsScreenMixin(Text title) {
+    @Shadow
+    protected abstract void applyPacks(PackRepository packRepository);
+    
+    protected OptionsScreenMixin(Component title) {
         super(title);
     }
-
-    @Shadow
-    protected abstract void refreshResourcePacks(ResourcePackManager resourcePackManager);
 
     /**
      * @author recursiveresources
@@ -31,9 +31,9 @@ public abstract class OptionsScreenMixin extends Screen {
      */
     @Overwrite
     private Screen method_47631() {
-        var client = MinecraftClient.getInstance();
+        var client = Minecraft.getInstance();
         var packRoots = new ArrayList<Path>();
-        packRoots.add(client.getResourcePackDir());
+        packRoots.add(client.getResourcePackDirectory());
 
         if (FabricLoader.getInstance().isModLoaded("shared-resources")) {
             var directory = GameResourceHelper.getPathFor(DefaultGameResources.RESOURCEPACKS);
@@ -43,10 +43,10 @@ public abstract class OptionsScreenMixin extends Screen {
             }
         }
 
-        return new FolderedPackScreen(
-                this, client.getResourcePackManager(),
-                this::refreshResourcePacks, client.getResourcePackDir().toFile(),
-                Text.translatable("resourcePack.title"),
+        return new FolderedPackSelectionScreen(
+                this, client.getResourcePackRepository(),
+                this::applyPacks, client.getResourcePackDirectory().toFile(),
+                Component.translatable("resourcePack.title"),
                 packRoots
         );
     }

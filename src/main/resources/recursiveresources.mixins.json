@@ -3,15 +3,15 @@
   "package": "nl.enjarai.recursiveresources.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
-    "OverlayResourcePackAccessor",
-    "ZipFileWrapperAccessor",
-    "ZipResourcePackAccessor",
-    "skip_spam_log.AbstractFileResourcePackMixin",
-    "skip_spam_log.FileResourcePackProviderMixin"
+    "CompositePackResourcesAccessor",
+    "SharedZipFileAccessAccessor",
+    "FilePackResourcesAccessor",
+    "skip_spam_log.AbstractPackResourcesMixin",
+    "skip_spam_log.FolderRepositorySourceMixin"
   ],
   "client": [
     "OptionsScreenMixin",
-    "ResourcePackManagerMixin"
+    "PackRepositoryMixin"
   ],
   "injectors": {
     "defaultRequire": 1

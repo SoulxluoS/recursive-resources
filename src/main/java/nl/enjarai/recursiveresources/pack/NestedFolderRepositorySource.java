@@ -1,8 +1,15 @@
 package nl.enjarai.recursiveresources.pack;
 
-import net.minecraft.resource.*;
-import net.minecraft.resource.ResourcePackProfile.InsertionPosition;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.packs.FilePackResources;
+import net.minecraft.server.packs.PackLocationInfo;
+import net.minecraft.server.packs.PackSelectionConfig;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.PathPackResources;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.Pack.Position;
+import net.minecraft.server.packs.repository.PackSource;
+import net.minecraft.server.packs.repository.RepositorySource;
 import nl.enjarai.recursiveresources.util.ResourcePackUtils;
 import org.apache.commons.lang3.StringUtils;
 
@@ -10,17 +17,17 @@ import java.io.File;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-public class NestedFolderPackProvider implements ResourcePackProvider {
+public class NestedFolderRepositorySource implements RepositorySource {
     protected File root;
     protected int rootLength;
 
-    public NestedFolderPackProvider(File root) {
+    public NestedFolderRepositorySource(File root) {
         this.root = root;
         this.rootLength = root.getAbsolutePath().length();
     }
 
     @Override
-    public void register(Consumer<ResourcePackProfile> profileAdder) {
+    public void loadPacks(Consumer<Pack> profileAdder) {
         File[] folders = root.listFiles(ResourcePackUtils::isFolderButNotFolderBasedPack);
 
         for (File folder : ResourcePackUtils.wrap(folders)) {
@@ -28,7 +35,7 @@ public class NestedFolderPackProvider implements ResourcePackProvider {
         }
     }
 
-    public void processFolder(File folder, Consumer<ResourcePackProfile> profileAdder) {
+    public void processFolder(File folder, Consumer<Pack> profileAdder) {
         if (ResourcePackUtils.isFolderBasedPack(folder)) {
             addPack(folder, profileAdder);
             return;
@@ -47,28 +54,28 @@ public class NestedFolderPackProvider implements ResourcePackProvider {
         }
     }
 
-    public void addPack(File fileOrFolder, Consumer<ResourcePackProfile> profileAdder) {
+    public void addPack(File fileOrFolder, Consumer<Pack> profileAdder) {
         String displayName = fileOrFolder.getName();
         String name = "file/" + StringUtils.removeStart(
                 fileOrFolder.getAbsolutePath().substring(rootLength).replace('\\', '/'), "/");
-        ResourcePackProfile info;
+        Pack info;
         //Path rootPath = root.toPath();
         //Path filePath = rootPath.relativize(fileOrFolder.toPath());
         //FolderedPackSource packSource = new FolderedPackSource(rootPath, filePath);
 
         if (fileOrFolder.isDirectory()) {
-            info = ResourcePackProfile.create(
-                    new ResourcePackInfo(name, Text.literal(displayName), ResourcePackSource.NONE, Optional.empty()),
-                    new DirectoryResourcePack.DirectoryBackedFactory(fileOrFolder.toPath()),
-                    ResourceType.CLIENT_RESOURCES,
-                    new ResourcePackPosition(false, InsertionPosition.TOP, false)
+            info = Pack.readMetaAndCreate(
+                    new PackLocationInfo(name, Component.literal(displayName), PackSource.DEFAULT, Optional.empty()),
+                    new PathPackResources.PathResourcesSupplier(fileOrFolder.toPath()),
+                    PackType.CLIENT_RESOURCES,
+                    new PackSelectionConfig(false, Position.TOP, false)
             );
         } else {
-            info = ResourcePackProfile.create(
-                    new ResourcePackInfo(name, Text.literal(displayName), ResourcePackSource.NONE, Optional.empty()),
-                    new ZipResourcePack.ZipBackedFactory(fileOrFolder),
-                    ResourceType.CLIENT_RESOURCES,
-                    new ResourcePackPosition(false, InsertionPosition.TOP, false)
+            info = Pack.readMetaAndCreate(
+                    new PackLocationInfo(name, Component.literal(displayName), PackSource.DEFAULT, Optional.empty()),
+                    new FilePackResources.FileResourcesSupplier(fileOrFolder),
+                    PackType.CLIENT_RESOURCES,
+                    new PackSelectionConfig(false, Position.TOP, false)
             );
         }
 
