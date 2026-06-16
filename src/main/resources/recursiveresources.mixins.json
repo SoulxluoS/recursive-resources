@@ -6,7 +6,7 @@
     "CompositePackResourcesAccessor",
     "SharedZipFileAccessAccessor",
     "FilePackResourcesAccessor",
-    "skip_spam_log.AbstractPackResourcesMixin",
+    "skip_spam_log.PackMixin",
     "skip_spam_log.FolderRepositorySourceMixin"
   ],
   "client": [

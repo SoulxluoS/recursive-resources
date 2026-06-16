@@ -1,8 +1,9 @@
 package nl.enjarai.recursiveresources.pack;
 
-import java.nio.file.Path;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.repository.PackSource;
+
+import java.nio.file.Path;
 
 public record FolderedPackSource(Path root, Path file) implements PackSource {
     @Override

@@ -1,11 +1,7 @@
 package nl.enjarai.recursiveresources.pack;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.packs.FilePackResources;
-import net.minecraft.server.packs.PackLocationInfo;
-import net.minecraft.server.packs.PackSelectionConfig;
-import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.PathPackResources;
+import net.minecraft.server.packs.*;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.Pack.Position;
 import net.minecraft.server.packs.repository.PackSource;
@@ -57,7 +53,7 @@ public class NestedFolderRepositorySource implements RepositorySource {
     public void addPack(File fileOrFolder, Consumer<Pack> profileAdder) {
         String displayName = fileOrFolder.getName();
         String name = "file/" + StringUtils.removeStart(
-                fileOrFolder.getAbsolutePath().substring(rootLength).replace('\\', '/'), "/");
+            fileOrFolder.getAbsolutePath().substring(rootLength).replace('\\', '/'), '/');
         Pack info;
         //Path rootPath = root.toPath();
         //Path filePath = rootPath.relativize(fileOrFolder.toPath());
@@ -65,17 +61,17 @@ public class NestedFolderRepositorySource implements RepositorySource {
 
         if (fileOrFolder.isDirectory()) {
             info = Pack.readMetaAndCreate(
-                    new PackLocationInfo(name, Component.literal(displayName), PackSource.DEFAULT, Optional.empty()),
-                    new PathPackResources.PathResourcesSupplier(fileOrFolder.toPath()),
-                    PackType.CLIENT_RESOURCES,
-                    new PackSelectionConfig(false, Position.TOP, false)
+                new PackLocationInfo(name, Component.literal(displayName), PackSource.DEFAULT, Optional.empty()),
+                new PathPackResources.PathResourcesSupplier(fileOrFolder.toPath()),
+                PackType.CLIENT_RESOURCES,
+                new PackSelectionConfig(false, Position.TOP, false)
             );
         } else {
             info = Pack.readMetaAndCreate(
-                    new PackLocationInfo(name, Component.literal(displayName), PackSource.DEFAULT, Optional.empty()),
-                    new FilePackResources.FileResourcesSupplier(fileOrFolder),
-                    PackType.CLIENT_RESOURCES,
-                    new PackSelectionConfig(false, Position.TOP, false)
+                new PackLocationInfo(name, Component.literal(displayName), PackSource.DEFAULT, Optional.empty()),
+                new FilePackResources.FileResourcesSupplier(fileOrFolder),
+                PackType.CLIENT_RESOURCES,
+                new PackSelectionConfig(false, Position.TOP, false)
             );
         }
 

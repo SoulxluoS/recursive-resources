@@ -28,7 +28,7 @@ public class FolderPack implements PackSelectionModel.Entry {
 
                 // Ensure the path only contains "a-z0-9_.-" characters
                 relativePath = relativePath.toLowerCase().replaceAll("[^a-zA-Z0-9_.-]", "_");
-                
+
                 Identifier id = RecursiveResources.id("textures/gui/custom_folders/" + relativePath + "/" + icon.getFileName());
                 Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(icon.getFileName()::toString, NativeImage.read(stream)));
                 return id;

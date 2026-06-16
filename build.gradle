@@ -1,5 +1,5 @@
 plugins {
-    id 'fabric-loom' version '1.14-SNAPSHOT'
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
     id 'maven-publish'
     id 'me.fallenbreath.yamlang' version '1.4.1'
     id "me.modmuss50.mod-publish-plugin" version "1.0.0"
@@ -25,15 +25,16 @@ repositories {
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
-    modImplementation "com.terraformersmc:modmenu:${project.modmenu_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-    modImplementation include("nl.enjarai:shared-resources-api:${project.shared_resources_version}")
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-    modImplementation("nl.enjarai:cicada-lib:${project.cicada_version}") {
+    implementation "com.terraformersmc:modmenu:${project.modmenu_version}"
+
+    implementation include("nl.enjarai:shared-resources-api:${project.shared_resources_version}")
+
+    implementation("nl.enjarai:cicada-lib:${project.cicada_version}") {
         exclude group: "net.fabricmc.fabric-api"
     }
 }
@@ -92,7 +93,6 @@ yamlang {
 }
 
 publishMods {
-    file = remapJar.archiveFile
     displayName = "${property('mod_version')} for ${property('minecraft_version')}"
     version = project.version
     changelog = getRootProject().file("CHANGELOG.md").text

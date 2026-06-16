@@ -1,6 +1,15 @@
 package nl.enjarai.recursiveresources.gui;
 
 import com.google.common.collect.Lists;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.packs.PackSelectionModel;
+import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
+import net.minecraft.client.gui.screens.packs.TransferableSelectionList;
+import net.minecraft.client.gui.screens.packs.TransferableSelectionList.PackEntry;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.packs.repository.PackRepository;
 import nl.enjarai.recursiveresources.RecursiveResources;
 import nl.enjarai.recursiveresources.pack.FolderMeta;
 import nl.enjarai.recursiveresources.pack.FolderPack;
@@ -16,15 +25,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.packs.PackSelectionModel;
-import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
-import net.minecraft.client.gui.screens.packs.TransferableSelectionList;
-import net.minecraft.client.gui.screens.packs.TransferableSelectionList.PackEntry;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.packs.repository.PackRepository;
 
 public class FolderedPackSelectionScreen extends PackSelectionScreen {
     private static final Path ROOT_FOLDER = Path.of("");
@@ -43,7 +43,7 @@ public class FolderedPackSelectionScreen extends PackSelectionScreen {
 
     private final ResourcePackListProcessor listProcessor = new ResourcePackListProcessor(this::reload);
     private Comparator<PackEntry> currentSorter;
-    
+
     private FolderedTransferableSelectionList customAvailablePacks;
     private FolderedTransferableSelectionList customSelectedPacks;
     private Button viewButton;
@@ -59,8 +59,8 @@ public class FolderedPackSelectionScreen extends PackSelectionScreen {
         this.roots = roots;
         this.currentFolderMeta = FolderMeta.loadMetaFile(roots, currentFolder);
         this.currentSorter = (pack1, pack2) -> Integer.compare(
-                currentFolderMeta.sortEntry(pack1, currentFolder),
-                currentFolderMeta.sortEntry(pack2, currentFolder)
+            currentFolderMeta.sortEntry(pack1, currentFolder),
+            currentFolderMeta.sortEntry(pack2, currentFolder)
         );
     }
 
@@ -71,16 +71,16 @@ public class FolderedPackSelectionScreen extends PackSelectionScreen {
         assert availablePackList != null;
         assert selectedPackList != null;
         assert search != null;
-        
+
         addRenderableWidget(
             viewButton = Button.builder(folderView ? VIEW_FOLDER : VIEW_FLAT, btn -> {
-                folderView = !folderView;
-                btn.setMessage(folderView ? VIEW_FOLDER : VIEW_FLAT);
-                reload();
-                customAvailablePacks.setScrollAmount(0.0);
-            })
-            .bounds(Button.DEFAULT_WIDTH/2, Button.DEFAULT_HEIGHT, Button.DEFAULT_WIDTH/2 - 5, search.getHeight())
-            .build()
+                    folderView = !folderView;
+                    btn.setMessage(folderView ? VIEW_FOLDER : VIEW_FLAT);
+                    reload();
+                    customAvailablePacks.setScrollAmount(0.0);
+                })
+                .bounds(Button.DEFAULT_WIDTH / 2, Button.DEFAULT_HEIGHT, Button.DEFAULT_WIDTH / 2 - 5, search.getHeight())
+                .build()
         );
         // Replacing the available pack list with our custom implementation
         TransferableSelectionList originalAvailablePackList = availablePackList;
@@ -99,7 +99,7 @@ public class FolderedPackSelectionScreen extends PackSelectionScreen {
         });
         customAvailablePacks.setPosition(availablePackList.getX(), availablePackList.getY());
         availablePackList = customAvailablePacks;
-        
+
         // Replacing the selected pack list with our custom implementation
         TransferableSelectionList originalSelectedPackList = selectedPackList;
         removeWidget(originalSelectedPackList);
@@ -123,15 +123,15 @@ public class FolderedPackSelectionScreen extends PackSelectionScreen {
         listProcessor.setFilter(search.getValue());
         listProcessor.resumeCallback();
         search.setResponder(listProcessor::setFilter);
-        
+
         this.repositionElements();
     }
-    
+
     @Override
     protected void repositionElements() {
         super.repositionElements();
-        
-        if (viewButton != null && search != null){
+
+        if (viewButton != null && search != null) {
             viewButton.setX(search.getX() - viewButton.getWidth() - 3);
             viewButton.setY(search.getY());
         }
@@ -144,7 +144,7 @@ public class FolderedPackSelectionScreen extends PackSelectionScreen {
             onFiltersUpdated();
         }
     }
-    
+
     // Processing
     private Path getParentFileSafe(Path file) {
         var parent = file.getParent();
@@ -162,30 +162,30 @@ public class FolderedPackSelectionScreen extends PackSelectionScreen {
             if (notInRoot()) {
                 var rootFolder = getParentFileSafe(currentFolder);
                 var meta = FolderMeta.loadMetaFile(roots, currentFolder);
-                var entry = customAvailablePacks.createEntry(minecraft,this, currentFolder, rootFolder, true, meta);
+                var entry = customAvailablePacks.createEntry(minecraft, this, currentFolder, rootFolder, true, meta);
                 folders.add(entry);
             }
-            
+
             // create entries for all the folders that aren't packs
             var createdFolders = new ArrayList<Path>();
             for (Path root : roots) {
                 var absolute = root.resolve(currentFolder);
-                
+
                 try (var contents = Files.list(absolute)) {
                     for (Path folder : contents.filter(ResourcePackUtils::isFolderButNotFolderBasedPack).toList()) {
                         var relative = root.relativize(folder.normalize());
-                        
+
                         if (createdFolders.contains(relative)) {
                             continue;
                         }
 
                         var meta = FolderMeta.loadMetaFile(roots, relative);
-                        
-                        var entry = customAvailablePacks.createEntry(minecraft,this, relative, null, false, meta);
+
+                        var entry = customAvailablePacks.createEntry(minecraft, this, relative, null, false, meta);
                         if (((FolderPack) entry.pack).isVisible()) {
                             folders.add(entry);
                         }
-    
+
                         createdFolders.add(relative);
                     }
                 } catch (IOException e) {
@@ -193,7 +193,7 @@ public class FolderedPackSelectionScreen extends PackSelectionScreen {
                 }
             }
         }
-        
+
         folders.forEach(packEntry -> customAvailablePacks.addEntry(packEntry));
         var toFilter = new ArrayList<PackEntry>();
         var noFilter = new ArrayList<TransferableSelectionList.Entry>();
@@ -217,7 +217,7 @@ public class FolderedPackSelectionScreen extends PackSelectionScreen {
                 if (entry instanceof FolderedTransferableSelectionList.FolderedResourcePackEntry folder) {
                     return folder.isUp || currentFolder.equals(getParentFileSafe(folder.folder));
                 }
-                
+
                 // if it's a pack, we can use the FolderMeta to check if it should be shown
                 if (entry instanceof PackEntry packEntry) {
                     return currentFolderMeta.containsEntry(packEntry, currentFolder);

@@ -7,8 +7,8 @@ import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PathPackResources;
 import nl.enjarai.recursiveresources.RecursiveResources;
 import nl.enjarai.recursiveresources.mixin.CompositePackResourcesAccessor;
-import nl.enjarai.recursiveresources.mixin.SharedZipFileAccessAccessor;
 import nl.enjarai.recursiveresources.mixin.FilePackResourcesAccessor;
+import nl.enjarai.recursiveresources.mixin.SharedZipFileAccessAccessor;
 
 import java.io.File;
 import java.nio.file.Files;

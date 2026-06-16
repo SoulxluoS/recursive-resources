@@ -1,5 +1,6 @@
 package nl.enjarai.recursiveresources.util;
 
+import net.minecraft.client.gui.screens.packs.TransferableSelectionList.PackEntry;
 import nl.enjarai.recursiveresources.gui.FolderedTransferableSelectionList;
 import org.apache.commons.lang3.StringUtils;
 
@@ -8,7 +9,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.regex.Pattern;
-import net.minecraft.client.gui.screens.packs.TransferableSelectionList.PackEntry;
 
 public class ResourcePackListProcessor {
     private static String name(PackEntry entry) {

@@ -20,9 +20,9 @@ public class RecursiveResources implements ClientModInitializer, CicadaEntrypoin
     @Override
     public void registerConversations(ConversationManager conversationManager) {
         conversationManager.registerSource(
-                JsonSource.fromUrl("https://raw.githubusercontent.com/enjarai/recursive-resources/master/src/main/resources/cicada/recursiveresources/conversations.json")
-                        .or(JsonSource.fromResource("cicada/recursiveresources/conversations.json")),
-                LOGGER::info
+            JsonSource.fromUrl("https://raw.githubusercontent.com/enjarai/recursive-resources/master/src/main/resources/cicada/recursiveresources/conversations.json")
+                .or(JsonSource.fromResource("cicada/recursiveresources/conversations.json")),
+            LOGGER::info
         );
     }
 

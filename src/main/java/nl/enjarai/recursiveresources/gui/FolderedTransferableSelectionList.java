@@ -1,7 +1,16 @@
 package nl.enjarai.recursiveresources.gui;
 
 import com.google.common.collect.Lists;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
+import net.minecraft.client.gui.screens.packs.TransferableSelectionList;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.CommonColors;
 import nl.enjarai.recursiveresources.RecursiveResources;
 import nl.enjarai.recursiveresources.pack.FolderMeta;
 import nl.enjarai.recursiveresources.pack.FolderPack;
@@ -12,15 +21,6 @@ import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Function;
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
-import net.minecraft.client.gui.screens.packs.TransferableSelectionList;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.network.chat.Component;
-import net.minecraft.util.CommonColors;
 
 public class FolderedTransferableSelectionList extends TransferableSelectionList {
     private Component textHover;
@@ -28,82 +28,82 @@ public class FolderedTransferableSelectionList extends TransferableSelectionList
     private Component textTooltip;
     @Nullable
     private Runnable titleClickEvent;
-    
+
     public FolderedTransferableSelectionList(Minecraft client, PackSelectionScreen screen, int width, int height, Component title) {
         super(client, screen, width, height, title);
     }
-    
+
     public void setCustomHeader(Component textHover, Component textTooltip, Runnable titleClickEvent) {
         this.textHover = textHover;
         this.textTooltip = textTooltip;
         this.titleClickEvent = titleClickEvent;
     }
-    
+
     @Override
     protected int addEntry(net.minecraft.client.gui.screens.packs.TransferableSelectionList.Entry entry) {
         return super.addEntry(entry);
     }
-    
+
     @Override
     protected int addEntry(net.minecraft.client.gui.screens.packs.TransferableSelectionList.Entry entry, int entryHeight) {
         if (entry instanceof HeaderEntry) {
             Component text = Component.empty().append(this.title).withStyle(ChatFormatting.UNDERLINE, ChatFormatting.BOLD);
             entry = new TransferableSelectionList.HeaderEntry(this.minecraft.font, text) {
-                    @Override
-                    public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-                        if (super.mouseClicked(click, doubled)) {
-                            if (titleClickEvent != null) {
-                                titleClickEvent.run();
-                            }
-                            return true;
+                @Override
+                public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
+                    if (super.mouseClicked(click, doubled)) {
+                        if (titleClickEvent != null) {
+                            titleClickEvent.run();
                         }
-                        return false;
+                        return true;
                     }
-                    
-                    @Override
-                    public void renderContent(GuiGraphics context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
-                        if (textHover != null) {
-                            var text = Component.empty().append(textHover).withStyle(ChatFormatting.UNDERLINE, ChatFormatting.BOLD, ChatFormatting.ITALIC);
-                            //int textWidth = client.textRenderer.getWidth(text);
-                            
-                            //int left = getX() + getWidth() / 2 - textWidth / 2;
-                            int top = Math.min(this.getY() + 3, getY());
-                            //int right = left + textWidth;
-                            int bottom = top + minecraft.font.lineHeight;
-                            
-                            if (mouseX >= getX() && mouseX <= getX() + getWidth() && mouseY >= top && mouseY <= bottom) {
-                                context.drawCenteredString(minecraft.font, text, this.getX() + this.getWidth() / 2, this.getContentYMiddle() - 9 / 2, CommonColors.WHITE);
-                                if (textTooltip != null) {
-                                    context.setTooltipForNextFrame(List.of(textTooltip.getVisualOrderText()), mouseX, mouseY);
-                                }
-                                return;
+                    return false;
+                }
+
+                @Override
+                public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+                    if (textHover != null) {
+                        var text = Component.empty().append(textHover).withStyle(ChatFormatting.UNDERLINE, ChatFormatting.BOLD, ChatFormatting.ITALIC);
+                        //int textWidth = client.textRenderer.getWidth(text);
+
+                        //int left = getX() + getWidth() / 2 - textWidth / 2;
+                        int top = Math.min(this.getY() + 3, getY());
+                        //int right = left + textWidth;
+                        int bottom = top + minecraft.font.lineHeight;
+
+                        if (mouseX >= getX() && mouseX <= getX() + getWidth() && mouseY >= top && mouseY <= bottom) {
+                            graphics.centeredText(minecraft.font, text, this.getX() + this.getWidth() / 2, this.getContentYMiddle() - 9 / 2, CommonColors.WHITE);
+                            if (textTooltip != null) {
+                                graphics.setTooltipForNextFrame(List.of(textTooltip.getVisualOrderText()), mouseX, mouseY);
                             }
+                            return;
                         }
-                        super.renderContent(context, mouseX, mouseY, hovered, deltaTicks);
                     }
-                };
+                    super.extractContent(graphics, mouseX, mouseY, hovered, a);
+                }
+            };
         }
         return super.addEntry(entry, entryHeight);
     }
-    
+
     @Override
     protected void clearEntries() {
         super.clearEntries();
     }
-    
+
     public FolderedResourcePackEntry createEntry(Minecraft client, FolderedPackSelectionScreen ownerScreen, Path folder, @Nullable Path rootFolder, boolean isUp, FolderMeta meta) {
         return new FolderedResourcePackEntry(client, ownerScreen.availablePackList, ownerScreen.selectedPackList, ownerScreen, folder, rootFolder, isUp, meta);
     }
-    
+
     public class FolderedResourcePackEntry extends TransferableSelectionList.PackEntry {
         public static final Identifier WIDGETS_TEXTURE = RecursiveResources.id("textures/gui/widgets.png");
         public static final String UP_TEXT = "..";
-        
+
         private static final Component BACK_DESCRIPTION = Component.translatable("recursiveresources.folder.back");
         private static final Component FOLDER_DESCRIPTION = Component.translatable("recursiveresources.folder.folder");
         private static final Component ERRORED_NAME = Component.translatable("recursiveresources.folder.errored").withStyle(ChatFormatting.DARK_RED);
         private static final Component ERRORED_DESCRIPTION = Component.translatable("recursiveresources.folder.errored_description").withStyle(ChatFormatting.RED);
-        
+
         private final FolderedPackSelectionScreen ownerScreen;
         public final Path folder;
         @Nullable
@@ -112,7 +112,7 @@ public class FolderedTransferableSelectionList extends TransferableSelectionList
         public final List<PackEntry> children;
         public final FolderMeta meta;
         private final TransferableSelectionList selectedList;
-        
+
         private static Function<Path, Path> getIconFileResolver(List<Path> roots, Path folder) {
             return iconPath -> {
                 if (iconPath.isAbsolute()) {
@@ -122,14 +122,14 @@ public class FolderedTransferableSelectionList extends TransferableSelectionList
                         var iconFile = root
                             .resolve(folder)
                             .resolve(iconPath);
-                        
+
                         if (Files.exists(iconFile)) return iconFile;
                     }
                 }
                 return null;
             };
         }
-        
+
         public FolderedResourcePackEntry(Minecraft client, TransferableSelectionList availablePacks, TransferableSelectionList selectedList, FolderedPackSelectionScreen ownerScreen, Path folder, @Nullable Path rootFolder, boolean isUp, FolderMeta meta) {
             super(
                 client, availablePacks,
@@ -148,7 +148,7 @@ public class FolderedTransferableSelectionList extends TransferableSelectionList
             this.meta = meta;
             this.children = resolveChildren();
         }
-        
+
         @Override
         public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
             double relativeMouseX = click.x() - (double) parent.getRowLeft();
@@ -160,27 +160,27 @@ public class FolderedTransferableSelectionList extends TransferableSelectionList
                 }
                 return true;
             }
-            
+
             if (!this.parent.scrolling) {
                 ownerScreen.moveToFolder(this.isUp ? this.rootFolder : this.folder);
             }
             return true;
         }
-        
+
         @Override
-        public void renderContent(GuiGraphics context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
             if (pack instanceof FolderPack folderPack) {
                 folderPack.setHovered(hovered);
             }
-            super.renderContent(context, mouseX, mouseY, hovered, deltaTicks);
-            
+            super.extractContent(graphics, mouseX, mouseY, hovered, a);
+
             if (hovered) {
-                context.fill(getX(), getY(), getX() + 32, getY() + 32, 0xa0909090);
+                graphics.fill(getX(), getY(), getX() + 32, getY() + 32, 0xa0909090);
                 int relativeMouseX = mouseX - getX();
-                context.blit(RenderPipelines.GUI_TEXTURED, WIDGETS_TEXTURE, getX(), getY(), getChildren().isEmpty() ? 32.0F : 0.0F, relativeMouseX < 32 ? 32.0F : 0.0F, 32, 32, 256, 256);
+                graphics.blit(RenderPipelines.GUI_TEXTURED, WIDGETS_TEXTURE, getX(), getY(), getChildren().isEmpty() ? 32.0F : 0.0F, relativeMouseX < 32 ? 32.0F : 0.0F, 32, 32, 256, 256);
             }
         }
-        
+
         private void enableChildren() {
             for (TransferableSelectionList.Entry entry : Lists.reverse(List.copyOf(getChildren()))) {
                 if (entry instanceof PackEntry packEntry) {
@@ -190,7 +190,7 @@ public class FolderedTransferableSelectionList extends TransferableSelectionList
                 }
             }
         }
-        
+
         private void disableChildren() {
             for (TransferableSelectionList.Entry entry : Lists.reverse(List.copyOf(this.selectedList.children()))) {
                 if (entry instanceof PackEntry packEntry) {
@@ -200,17 +200,17 @@ public class FolderedTransferableSelectionList extends TransferableSelectionList
                 }
             }
         }
-        
+
         private List<PackEntry> getChildren() {
             return children;
         }
-        
+
         private List<PackEntry> resolveChildren() {
             return parent.children().stream()
                 .filter(entry -> entry instanceof PackEntry packEntry
-                    && !(packEntry instanceof FolderedResourcePackEntry) && meta.containsEntry(packEntry, folder))
+                                 && !(packEntry instanceof FolderedResourcePackEntry) && meta.containsEntry(packEntry, folder))
                 .sorted(Comparator.comparingInt(entry -> meta.sortEntry((PackEntry) entry, folder)).reversed())
-                .map(entry -> (PackEntry)entry)
+                .map(entry -> (PackEntry) entry)
                 .toList();
         }
     }

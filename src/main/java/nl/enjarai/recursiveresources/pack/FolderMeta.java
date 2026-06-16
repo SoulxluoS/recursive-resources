@@ -6,6 +6,9 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.client.gui.screens.packs.PackSelectionModel;
+import net.minecraft.client.gui.screens.packs.TransferableSelectionList;
+import net.minecraft.server.packs.repository.PackSource;
 import nl.enjarai.recursiveresources.RecursiveResources;
 import nl.enjarai.recursiveresources.gui.FolderedTransferableSelectionList;
 import nl.enjarai.recursiveresources.util.ResourcePackUtils;
@@ -16,19 +19,16 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
-import net.minecraft.client.gui.screens.packs.PackSelectionModel;
-import net.minecraft.client.gui.screens.packs.TransferableSelectionList;
-import net.minecraft.server.packs.repository.PackSource;
 
 public record FolderMeta(Path icon, String description, List<Path> packs, boolean hidden, boolean errored) {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path DUMMY_ROOT_PATH = Path.of("/");
     private static final Path EMPTY_PATH = Path.of("");
     public static final Codec<FolderMeta> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.STRING.xmap(Path::of, Path::toString).fieldOf("icon").forGetter(FolderMeta::icon),
-            Codec.STRING.fieldOf("description").forGetter(FolderMeta::description),
-            Codec.STRING.xmap(Path::of, Path::toString).listOf().fieldOf("packs").forGetter(FolderMeta::packs), // TODO only add packs that arent in any other meta automatically
-            Codec.BOOL.fieldOf("hidden").forGetter(FolderMeta::hidden)
+        Codec.STRING.xmap(Path::of, Path::toString).fieldOf("icon").forGetter(FolderMeta::icon),
+        Codec.STRING.fieldOf("description").forGetter(FolderMeta::description),
+        Codec.STRING.xmap(Path::of, Path::toString).listOf().fieldOf("packs").forGetter(FolderMeta::packs), // TODO only add packs that arent in any other meta automatically
+        Codec.BOOL.fieldOf("hidden").forGetter(FolderMeta::hidden)
     ).apply(instance, FolderMeta::new));
 
     public static final FolderMeta DEFAULT = new FolderMeta(Path.of("icon.png"), "", List.of(), false);

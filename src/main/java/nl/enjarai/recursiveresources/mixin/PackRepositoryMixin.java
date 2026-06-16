@@ -29,8 +29,8 @@ public abstract class PackRepositoryMixin {
     private Set<RepositorySource> sources;
 
     @Inject(
-            method = "<init>([Lnet/minecraft/server/packs/repository/RepositorySource;)V",
-            at = @At("RETURN")
+        method = "<init>([Lnet/minecraft/server/packs/repository/RepositorySource;)V",
+        at = @At("RETURN")
     )
     private void recursiveresources$onInit(CallbackInfo ci) {
         // Only add our own provider if this is the manager of client
