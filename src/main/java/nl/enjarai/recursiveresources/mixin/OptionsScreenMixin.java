@@ -33,7 +33,7 @@ public abstract class OptionsScreenMixin extends Screen {
      * @reason Replace the resource packs screen with a custom one.
      */
     @Redirect(
-        method = "lambda$init$6",
+        method = "lambda$init$7",
         at = @At(
             value = "NEW",
             target = "(Lnet/minecraft/server/packs/repository/PackRepository;Ljava/util/function/Consumer;Ljava/nio/file/Path;Lnet/minecraft/network/chat/Component;)Lnet/minecraft/client/gui/screens/packs/PackSelectionScreen;")

@@ -242,7 +242,7 @@ public class FolderedPackSelectionScreen extends PackSelectionScreen {
     @Override
     public void onClose() {
         super.onClose();
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
         minecraft.options.loadSelectedResourcePacks(minecraft.getResourcePackRepository());
     }
 }
